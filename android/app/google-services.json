@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "121325109425",
+    "project_id": "claink-ed4f5",
+    "storage_bucket": "claink-ed4f5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:121325109425:android:a838a8b6ace3e3f787a290",
+        "android_client_info": {
+          "package_name": "com.example.classlink"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQ-x50kRQbz-yQvxIihEV7fyxTqj6MgdA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:121325109425:android:609702f0b7897cdc87a290",
+        "android_client_info": {
+          "package_name": "com.feoner.classlink"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQ-x50kRQbz-yQvxIihEV7fyxTqj6MgdA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

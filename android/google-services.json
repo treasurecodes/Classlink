@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "739354720429",
+    "project_id": "feoner-makeup-and-barber-app",
+    "storage_bucket": "feoner-makeup-and-barber-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:739354720429:android:948aebf4114e1a911eae24",
+        "android_client_info": {
+          "package_name": "com.feoner.homesalon"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "739354720429-t9mnujsrftilkmafa1qsgvamcs62mrbp.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCte4ZuDt52NZ1oOGyTj90RsPvIGfFmoA0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "739354720429-t9mnujsrftilkmafa1qsgvamcs62mrbp.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "739354720429-49mdi062tl9al46tjcra3p70bnvv3r6v.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.feoner"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
