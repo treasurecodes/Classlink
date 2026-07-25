@@ -4,7 +4,8 @@ import 'package:classlink/data/models/post_model.dart';
 import 'package:classlink/screens/edit_profile.dart';
 import 'package:classlink/widgets/mediagrid_widget.dart';
 import 'package:classlink/widgets/post_card.dart';
-import 'package:classlink/widgets/post_widget.dart';
+import 'package:classlink/widgets/post_view.dart';
+import 'package:classlink/widgets/story_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shimmer/shimmer.dart';
@@ -19,7 +20,7 @@ class MyProfile extends StatefulWidget {
 class _MyProfileState extends State<MyProfile> {
   final UserController userController = Get.find<UserController>();
   final FeedController feedController = Get.find<FeedController>();
-  
+
   @override
   void initState() {
     super.initState();
@@ -95,161 +96,175 @@ class _MyProfileState extends State<MyProfile> {
           ),
         );
       }
-   return DefaultTabController(
-  length: 2,
-  child: Scaffold(
-    body: CustomScrollView(
-      slivers: [
-        /// ================= APP BAR =================
-        SliverAppBar(
-          pinned: true,
-          title: Text("${user.username}'s Profile"),
-          leading: IconButton(
-            onPressed: () => Navigator.pop(context),
-            icon: Container(
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.grey.shade500),
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: const Icon(Icons.arrow_back_ios_outlined),
-            ),
-          ),
-        ),
-
-        /// ================= PROFILE HEADER =================
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 40,
-                      backgroundImage: (user.profileImage.isNotEmpty &&
-                              user.profileImage.startsWith('http'))
-                          ? NetworkImage(user.profileImage)
-                          : const NetworkImage(
-                              "https://heroesvillains.com/cdn/shop/files/TSAALYDMPU_2.jpg",
-                            ),
+      return DefaultTabController(
+        length: 2,
+        child: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              /// ================= APP BAR =================
+              SliverAppBar(
+                pinned: true,
+                title: Text("${user.username}'s Profile"),
+                leading: IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: Container(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey.shade500),
+                      borderRadius: BorderRadius.circular(9),
                     ),
-                    const SizedBox(width: 15),
-
-                    _statBox("Posts", "103"),
-                    const SizedBox(width: 15),
-                    _statBox("Followers", user.followersCount.toString()),
-                    const SizedBox(width: 15),
-                    _statBox("Following", user.followingCount.toString()),
-                  ],
-                ),
-
-                const SizedBox(height: 15),
-
-                Text(
-                  user.fullName,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
+                    child: const Icon(Icons.arrow_back_ios_outlined),
                   ),
                 ),
+              ),
 
-                const SizedBox(height: 4),
+              /// ================= PROFILE HEADER =================
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                    vertical: 10,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          StoryAvatar(
+                            userId: user.id,
+                            radius: 40,
+                            imageUrl: user.profileImage,
+                          ),
+                          // CircleAvatar(
+                          //   radius: 40,
+                          //   backgroundImage: (user.profileImage.isNotEmpty &&
+                          //           user.profileImage.startsWith('http'))
+                          //       ? NetworkImage(user.profileImage)
+                          //       : const NetworkImage(
+                          //           "https://heroesvillains.com/cdn/shop/files/TSAALYDMPU_2.jpg",
+                          //         ),
+                          // ),
+                          const SizedBox(width: 15),
 
-                Text(
-                  '@${user.username}',
-                  style: const TextStyle(
-                    color: Color(0xFF0044FF),
-                    fontWeight: FontWeight.w500,
+                          _statBox(
+                            "Posts",
+                            feedController.posts
+                                .where((post) => post.userId == user.id)
+                                .length
+                                .toString(),
+                          ),
+                          const SizedBox(width: 15),
+                          _statBox("Followers", user.followersCount.toString()),
+                          const SizedBox(width: 15),
+                          _statBox("Following", user.followingCount.toString()),
+                        ],
+                      ),
+
+                      const SizedBox(height: 15),
+
+                      Text(
+                        user.fullName,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                        ),
+                      ),
+
+                      const SizedBox(height: 4),
+
+                      Text(
+                        '@${user.username}',
+                        style: const TextStyle(
+                          color: Color(0xFF0044FF),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+
+                      const SizedBox(height: 10),
+
+                      Text(user.bio.isNotEmpty ? user.bio : "No bio available"),
+
+                      const SizedBox(height: 10),
+
+                      _infoRow(Icons.email, user.email),
+                      _infoRow(Icons.school, user.universityName),
+                      _infoRow(Icons.leaderboard, user.level),
+                      _infoRow(Icons.account_balance, user.departmentName),
+
+                      const SizedBox(height: 15),
+
+                      ElevatedButton(
+                        onPressed: () => Get.to(() => EditProfile()),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF0044FF),
+                        ),
+                        child: const Text(
+                          'Edit Profile',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
+              ),
 
-                const SizedBox(height: 10),
-
-                Text(user.bio.isNotEmpty ? user.bio : "No bio available"),
-
-                const SizedBox(height: 10),
-
-                _infoRow(Icons.email, user.email),
-                _infoRow(Icons.school, user.universityName),
-                _infoRow(Icons.leaderboard, user.level),
-                _infoRow(Icons.account_balance, user.departmentName),
-
-                const SizedBox(height: 15),
-
-                ElevatedButton(
-                  onPressed: () => Get.to(() => EditProfile()),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0044FF),
-                  ),
-                  child: const Text(
-                    'Edit Profile',
-                    style: TextStyle(color: Colors.white),
+              /// ================= STICKY TAB BAR =================
+              /// ================= STICKY TAB BAR =================
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _SliverTabBarDelegate(
+                  const TabBar(
+                    labelColor: Colors.black,
+                    unselectedLabelColor: Colors.grey,
+                    indicatorColor: Color(0xFF0044FF),
+                    tabs: [
+                      Tab(text: 'Posts'),
+                      Tab(text: 'Media'),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+
+              /// ================= TAB CONTENT =================
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: MediaQuery.of(context).size.height,
+                  child: TabBarView(
+                    children: [
+                      /// POSTS
+                      Obx(() {
+                        final posts = feedController.posts
+                            .where((post) => post.userId == user.id)
+                            .toList();
+
+                        if (posts.isEmpty) {
+                          return const Center(child: Text("No posts yet"));
+                        }
+
+                        return ListView.builder(
+                          padding: EdgeInsets.zero,
+                          physics: const ClampingScrollPhysics(),
+                          itemCount: posts.length,
+                          itemBuilder: (context, index) {
+                            return PostCard(post: posts[index], user: user);
+                          },
+                        );
+                      }),
+
+                      /// MEDIA
+                      MediaGridWidget(),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-
-        /// ================= STICKY TAB BAR =================
-       /// ================= STICKY TAB BAR =================
-SliverPersistentHeader(
-  pinned: true,
-  delegate: _SliverTabBarDelegate(
-    const TabBar(
-      labelColor: Colors.black,
-      unselectedLabelColor: Colors.grey,
-      indicatorColor: Color(0xFF0044FF),
-      tabs: [
-        Tab(text: 'Posts'),
-        Tab(text: 'Media'),
-      ],
-    ),
-  ),
-),
-
-/// ================= TAB CONTENT =================
-SliverToBoxAdapter(
-  child: SizedBox(
-    height: MediaQuery.of(context).size.height,
-    child: TabBarView(
-      children: [
-        /// POSTS
-        Obx(() {
-          final posts = feedController.posts.where((post) => post.userId == user.id).toList();
-
-          if (posts.isEmpty) {
-            return const Center(child: Text("No posts yet"));
-          }
-
-          return ListView.builder(
-            padding: EdgeInsets.zero,
-            physics: const ClampingScrollPhysics(),
-            itemCount: posts.length,
-            itemBuilder: (context, index) {
-              return PostCard(post: posts[index], user: user);
-            },
-          );
-        }),
-
-        /// MEDIA
-        MediaGridWidget(),
-    
-            ],),
-          ),
-        ),
-      ],
-    )
-  ),
-);
-
+      );
     });
-  } 
+  }
 
   Widget _statBox(String label, String count) {
     return Container(
-    
       child: Column(
         children: [
           Text(count, style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -287,11 +302,12 @@ class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
   double get maxExtent => tabBar.preferredSize.height;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
-    return Container(
-      color: Colors.white,
-      child: tabBar,
-    );
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return Container(color: Colors.white, child: tabBar);
   }
 
   @override

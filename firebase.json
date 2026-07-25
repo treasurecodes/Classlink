@@ -1,1 +1,44 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"claink-ed4f5","appId":"1:121325109425:android:a838a8b6ace3e3f787a290","fileOutput":"android/app/google-services.json"}},"ios":{"default":{"projectId":"claink-ed4f5","appId":"1:121325109425:ios:9d6e343eb8fccaf387a290","uploadDebugSymbols":false,"fileOutput":"ios/Runner/GoogleService-Info.plist"}},"dart":{"lib/firebase_options.dart":{"projectId":"claink-ed4f5","configurations":{"android":"1:121325109425:android:a838a8b6ace3e3f787a290","ios":"1:121325109425:ios:9d6e343eb8fccaf387a290"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "claink-ed4f5",
+          "appId": "1:121325109425:android:a838a8b6ace3e3f787a290",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "claink-ed4f5",
+          "appId": "1:121325109425:ios:9d6e343eb8fccaf387a290",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "claink-ed4f5",
+          "configurations": {
+            "android": "1:121325109425:android:a838a8b6ace3e3f787a290",
+            "ios": "1:121325109425:ios:9d6e343eb8fccaf387a290"
+          }
+        }
+      }
+    }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "disallowLegacyRuntimeConfig": true,
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ]
+    }
+  ]
+}

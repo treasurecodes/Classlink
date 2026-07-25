@@ -25,17 +25,18 @@ class PostController extends GetxController {
     required String imageUrl,
     required String videoUrl,
     required Map<String, dynamic> user,
+    List<Map<String, dynamic>> taggedUsers = const [],
     String visibility = 'public',
   }) async {
+    isLoading.value = true;
     try {
-      isLoading.value = true;
       String postId = _firestore.collection('posts').doc().id;
 
-      String mediaType = 'none';
+      String resolvedMediaType = 'none'; // renamed from `mediaType`
       if (imageUrl.isNotEmpty) {
-        mediaType = 'image';
+        resolvedMediaType = 'image';
       } else if (videoUrl.isNotEmpty) {
-        mediaType = 'video';
+        resolvedMediaType = 'video';
       }
 
       PostModel post = PostModel(
@@ -55,10 +56,38 @@ class PostController extends GetxController {
         commentsCount: 0,
         visibility: visibility,
         createdAt: Timestamp.now(),
-        mediaType: mediaType,
+        mediaType: resolvedMediaType, // use the renamed local var here
+        taggedUsers: taggedUsers,
       );
 
-      await _firestore.collection('posts').doc(postId).set(post.toMap());
+      final batch = _firestore.batch();
+      final postRef = _firestore.collection('posts').doc(postId);
+      batch.set(postRef, post.toMap());
+
+      for (final friend in taggedUsers) {
+        final friendId = friend['id'] as String?;
+        if (friendId == null || friendId == user['id']) continue;
+        final notifRef = _firestore
+            .collection('users')
+            .doc(friendId)
+            .collection('notifications')
+            .doc();
+
+        batch.set(notifRef, {
+          'id': notifRef.id,
+          'type': 'tag',
+          'post_id': postId,
+          'from_user_id': user['id'],
+          'from_user_name': user['full_name'],
+          'from_user_image': user['profile_image'],
+          'preview_text': content,
+          'preview_image': imageUrl.isNotEmpty ? imageUrl : videoUrl,
+          'is_read': false,
+          'created_at': FieldValue.serverTimestamp(),
+        });
+      }
+
+      await batch.commit();
     } catch (e) {
       Get.snackbar("Error", e.toString());
     } finally {
@@ -71,23 +100,24 @@ class PostController extends GetxController {
       source: ImageSource.gallery,
       imageQuality: 80,
     );
-    if(file == null) return;
+    if (file == null) return;
 
     await uploadFile(File(file.path), "image");
   }
 
-  Future<void> pickVideo() async{
+  Future<void> pickVideo() async {
     final XFile? file = await _picker.pickVideo(source: ImageSource.gallery);
 
-    if(file == null) return;
+    if (file == null) return;
     await uploadFile(File(file.path), "video");
   }
 
-  Future<void> uploadFile(File file, String type) async{
-    try{
+  Future<void> uploadFile(File file, String type) async {
+    try {
       isLoading.value = true;
 
-      String fileName = "${DateTime.now().millisecondsSinceEpoch}.${type == "image" ? "jpg" : "mp4"}";
+      String fileName =
+          "${DateTime.now().millisecondsSinceEpoch}.${type == "image" ? "jpg" : "mp4"}";
 
       Reference ref = storage.ref().child("posts/$type/$fileName");
 
@@ -97,13 +127,10 @@ class PostController extends GetxController {
       String downloadUrl = await snapshot.ref.getDownloadURL();
       mediaUrl.value = downloadUrl;
       mediaType.value = type;
-    }catch(e){
+    } catch (e) {
       Get.snackbar("Error", e.toString());
-  }finally{
+    } finally {
       isLoading.value = false;
     }
   }
-
-
-
 }

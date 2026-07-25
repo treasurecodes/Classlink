@@ -1,12 +1,15 @@
 import 'package:classlink/controllers/auth_controller.dart';
+import 'package:classlink/controllers/comment_controller.dart';
 import 'package:classlink/controllers/feed_controller.dart';
 import 'package:classlink/controllers/post_controller.dart';
 import 'package:classlink/controllers/profile_controller.dart';
+import 'package:classlink/controllers/story_controller.dart';
 import 'package:classlink/controllers/user_controller.dart';
 import 'package:classlink/firebase_options.dart';
 import 'package:classlink/initial_binding.dart';
 import 'package:classlink/screens/home.dart';
 import 'package:classlink/screens/login.dart';
+import 'package:classlink/services/notification_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -23,8 +26,11 @@ void main() async {
   Get.put(AuthController());
   Get.put(PostController());
   Get.put(FeedController());
-
+  Get.put(StoryController());
+  Get.lazyPut<CommentController>(() => CommentController(), fenix: true);
   runApp(const MyApp());
+  await NotificationService.instance.init();
+
 }
 
 class MyApp extends StatelessWidget {

@@ -1,4 +1,6 @@
 import 'package:classlink/controllers/user_controller.dart';
+import 'package:classlink/screens/chat_screen.dart';
+import 'package:classlink/widgets/story_avatar.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -13,6 +15,10 @@ class Messages extends StatefulWidget {
 
 class _MessagesState extends State<Messages> {
   final UserController userController = Get.find<UserController>();
+  String getChatId(String uid1, String uid2) {
+    final ids = [uid1, uid2]..sort();
+    return ids.join('_');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -86,17 +92,18 @@ class _MessagesState extends State<Messages> {
               Image.asset("assets/images/logo1.png", fit: BoxFit.contain),
               const Spacer(),
 
+              StoryAvatar(userId: user.id, imageUrl: user.profileImage),
               // Your action items here
-              CircleAvatar(
-                radius: 24,
-                backgroundImage:
-                    (user.profileImage.isNotEmpty &&
-                        user.profileImage.startsWith('http'))
-                    ? NetworkImage(user.profileImage)
-                    : const NetworkImage(
-                        "https://heroesvillains.com/cdn/shop/files/TSAALYDMPU_2.jpg?v=1774549267",
-                      ),
-              ),
+              // CircleAvatar(
+              //   radius: 24,
+              //   backgroundImage:
+              //       (user.profileImage.isNotEmpty &&
+              //           user.profileImage.startsWith('http'))
+              //       ? NetworkImage(user.profileImage)
+              //       : const NetworkImage(
+              //           "https://heroesvillains.com/cdn/shop/files/TSAALYDMPU_2.jpg?v=1774549267",
+              //         ),
+              // ),
             ],
           ),
         ),
@@ -170,15 +177,37 @@ class _MessagesState extends State<Messages> {
                                 snap.data!.data() as Map<String, dynamic>;
 
                             return ListTile(
-                              leading: CircleAvatar(
-                                backgroundImage: NetworkImage(
-                                  userData['profile_image'] ?? '',
-                                ),
+                              leading: StoryAvatar(
+                                userId: userData['id'],
+                                imageUrl: userData['profile_image'],
                               ),
+                              // leading: CircleAvatar(
+                              //   backgroundImage: NetworkImage(
+                              //     userData['profile_image'] ?? '',
+                              //   ),
+                              // ),
                               title: Text(userData['full_name'] ?? ''),
-                              subtitle: const Text("Start chatting"),
+                              subtitle: StreamBuilder(stream: FirebaseFirestore.instance.collection('chats').doc(getChatId(user.id, friendId)).snapshots(), builder: (context, chatSnap) {
+                                if(!chatSnap.hasData || !chatSnap.data!.exists) {
+                                  return const Text("Start chatting");
+                                }
+                                final chatData = chatSnap.data!.data() as Map<String, dynamic>;
+                                final lastMessage = chatData['lastMessage'] as String?;
+                                if(lastMessage == null || lastMessage.isEmpty) {
+                                  return const Text("Start chatting");
+                                }
+                                return Text(lastMessage, maxLines: 1, overflow: TextOverflow.ellipsis);
+                              },),
                               onTap: () {
-                                // open chat screen
+                                final chatid = getChatId(user.id, friendId);
+                                Get.to(
+                                  () => ChatScreen(
+                                    chatId: chatid,
+                                    friendName: userData['full_name'] ?? '',
+                                    friendImage:
+                                        userData['profile_image'] ?? '',
+                                  ),
+                                );
                               },
                             );
                           },

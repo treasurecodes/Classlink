@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:classlink/data/models/user_model.dart';
 import 'package:classlink/screens/home.dart';
+import 'package:classlink/screens/login.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
@@ -206,7 +207,8 @@ class AuthController {
     }
   }
 
-  Future<void> signOut() async {
-    await _auth.signOut();
-  }
+Future<void> signOut() async {
+  await _auth.signOut();  // sign out FIRST
+  Get.offAll(() => Login());
+}
 }

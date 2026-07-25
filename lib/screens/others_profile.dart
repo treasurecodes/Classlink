@@ -106,7 +106,7 @@ class _OthersProfileState extends State<OthersProfile> {
                             ),
                             const SizedBox(width: 15),
 
-                            _statBox("Posts", "103"),
+                            _statBox("Posts", feedController.posts.where((post) => post.userId == user.id).length.toString()),
                             const SizedBox(width: 15),
                             _statBox(
                               "Followers",
@@ -202,36 +202,64 @@ class _OthersProfileState extends State<OthersProfile> {
                                 },
                               );
                             }),
+
                             const SizedBox(width: 12),
                             StreamBuilder<DocumentSnapshot>(
                               stream: FirebaseFirestore.instance
-                                  .collection('friend_requests')
-                                  .doc("${currentUser.id}_${user.id}")
+                                  .collection('users')
+                                  .doc(currentUser.id)
+                                  .collection('friends')
+                                  .doc(user.id)
                                   .snapshots(),
-                              builder: (context, snapshot) {
-                                final requestExists =
-                                    snapshot.data?.exists ?? false;
+                              builder: (context, friendSnapshot) {
+                                final isFriend =
+                                    friendSnapshot.data?.exists ?? false;
+                                if (isFriend) {
+                                  return ElevatedButton(
+                                    onPressed: () {},
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.green,
+                                    ),
+                                    child: const Text(
+                                      "Friends",
+                                      style: TextStyle(color: Colors.white),
+                                    ),
+                                  );
+                                }
 
-                                return ElevatedButton(
-                                  onPressed: () async {
-                                    if (!requestExists) {
-                                      await sendFriendRequest(
-                                        currentUser.id,
-                                        user.id,
-                                      );
-                                    }
+                                return StreamBuilder<DocumentSnapshot>(
+                                  stream: FirebaseFirestore.instance
+                                      .collection('friend_requests')
+                                      .doc("${currentUser.id}_${user.id}")
+                                      .snapshots(),
+                                  builder: (context, snapshot) {
+                                    final requestExists =
+                                        snapshot.data?.exists ?? false;
+
+                                    return ElevatedButton(
+                                      onPressed: () async {
+                                        if (!requestExists) {
+                                          await sendFriendRequest(
+                                            currentUser.id,
+                                            user.id,
+                                          );
+                                        }
+                                      },
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: requestExists
+                                            ? Colors.grey
+                                            : const Color(0xFF0044FF),
+                                      ),
+                                      child: Text(
+                                        requestExists
+                                            ? "Request Sent"
+                                            : "Send Request",
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    );
                                   },
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: requestExists
-                                        ? Colors.grey
-                                        : const Color(0xFF0044FF),
-                                  ),
-                                  child: Text(
-                                    requestExists
-                                        ? "Request Sent"
-                                        : "Send Request",
-                                    style: const TextStyle(color: Colors.white),
-                                  ),
                                 );
                               },
                             ),

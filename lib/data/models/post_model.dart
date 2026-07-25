@@ -21,8 +21,9 @@ class PostModel {
   final int commentsCount;
 
   final String visibility; // 'public', 'university', 'department'
-  final  String mediaType; // 'image' or 'video'
+  final String mediaType; // 'image' or 'video'
   final Timestamp createdAt;
+  final List<Map<String, dynamic>> taggedUsers;
 
   PostModel({
     required this.id,
@@ -42,6 +43,7 @@ class PostModel {
     required this.createdAt,
     required this.videoUrl,
     required this.mediaType,
+    this.taggedUsers = const [],
   });
 
   factory PostModel.fromMap(Map<String, dynamic> map) {
@@ -62,6 +64,7 @@ class PostModel {
       commentsCount: map['comments_count'] ?? 0,
       visibility: map['visibility'] ?? 'public',
       mediaType: map['media_type'] ?? 'image',
+      taggedUsers: List<Map<String, dynamic>>.from(map['tagged_users'] ?? []),
       createdAt: map['created_at'] ?? Timestamp.now(),
     );
   }
@@ -85,6 +88,7 @@ class PostModel {
       'comments_count': commentsCount,
       'visibility': visibility,
       'created_at': createdAt,
+      'tagged_users': taggedUsers,
     };
   }
 }

@@ -1,8 +1,10 @@
 import 'package:classlink/controllers/feed_controller.dart';
 import 'package:classlink/controllers/user_controller.dart';
 import 'package:classlink/data/models/post_model.dart';
+import 'package:classlink/screens/story.dart';
 import 'package:classlink/widgets/post_card.dart';
 import 'package:classlink/widgets/profile_scroller.dart';
+import 'package:classlink/widgets/story_avatar.dart';
 import 'package:classlink/widgets/suggestions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -19,16 +21,16 @@ class _MainHomePageState extends State<MainHomePage> {
   final UserController userController = Get.find<UserController>();
   final FeedController feedController = Get.find<FeedController>();
 
-@override
-void initState() {
-  super.initState();
+  @override
+  void initState() {
+    super.initState();
 
-  ever(userController.user, (user) {
-    if (user != null) {
-      feedController.startListening(user);
-    }
-  });
-}
+    ever(userController.user, (user) {
+      if (user != null) {
+        feedController.startListening(user);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,58 +55,61 @@ void initState() {
                 child: IconButton(onPressed: () {}, icon: Icon(Icons.search)),
               ),
               const SizedBox(width: 8),
-              CircleAvatar(
+              StoryAvatar(
+                userId: user.id,
+                imageUrl: user.profileImage,
                 radius: 24,
-                backgroundImage:
-                    (user.profileImage.isNotEmpty &&
-                        user.profileImage.startsWith('http'))
-                    ? NetworkImage(user.profileImage)
-                    : const NetworkImage(
-                        "https://heroesvillains.com/cdn/shop/files/TSAALYDMPU_2.jpg?v=1774549267",
-                      ),
+                onTap: () {
+                  Get.to(() => Story(userId: user.id));
+                },
               ),
+              // CircleAvatar(
+              //   radius: 24,
+              //   backgroundImage:
+              //       (user.profileImage.isNotEmpty &&
+              //           user.profileImage.startsWith('http'))
+              //       ? NetworkImage(user.profileImage)
+              //       : const NetworkImage(
+              //           "https://heroesvillains.com/cdn/shop/files/TSAALYDMPU_2.jpg?v=1774549267",
+              //         ),
+              // ),
             ],
           ),
           automaticallyImplyLeading: false, // Remove default leading space
         ),
         body: Obx(() {
-  final user = userController.user.value;
+          final user = userController.user.value;
 
-  if (user == null) {
-    return const Center(child: CircularProgressIndicator());
-  }
+          if (user == null) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-  final posts = feedController.posts;
+          final posts = feedController.posts;
 
-  return ListView(
-    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 10),
-    children: [
-      // OPTIONAL: your header widgets
-      ProfileScroller(),
-      const SizedBox(height: 10),
+          return ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 10),
+            children: [
+              // OPTIONAL: your header widgets
+              ProfileScroller(),
+              const SizedBox(height: 10),
 
-      if (posts.isEmpty)
-        const Center(child: Text("No posts yet"))
-      else
-        ListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: posts.length,
-          itemBuilder: (context, index) {
-            return PostCard(
-              post: posts[index],
-              user: user,
-            );
-          },
-        ),
+              if (posts.isEmpty)
+                const Center(child: Text("No posts yet"))
+              else
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: posts.length,
+                  itemBuilder: (context, index) {
+                    return PostCard(post: posts[index], user: user);
+                  },
+                ),
 
-      const SizedBox(height: 14),
-      Suggestions(),
-    ],
-  );
-}),
-         
-
+              const SizedBox(height: 14),
+              Suggestions(),
+            ],
+          );
+        }),
 
         // body: SingleChildScrollView(
         //   child: Padding(

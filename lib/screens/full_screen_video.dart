@@ -16,6 +16,7 @@ class _FullScreenVideoState extends State<FullScreenVideo> {
     final controller = widget.controller;
 
     return Scaffold(
+      backgroundColor: Colors.black,
       body: Stack(
         children: [
           GestureDetector(
@@ -32,15 +33,32 @@ class _FullScreenVideoState extends State<FullScreenVideo> {
                       aspectRatio: controller.value.aspectRatio,
                       child: VideoPlayer(controller),
                     )
-                  : const CircularProgressIndicator(),
+                  : const CircularProgressIndicator(color: Colors.white),
             ),
           ),
+
           SafeArea(
-            child: IconButton(
-              icon: const Icon(Icons.arrow_back, color: Colors.black),
-              onPressed: () {
-                Navigator.pop(context);
-              },
+            child: Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: GestureDetector(
+                onTap: () => Navigator.pop(context),
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.45),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white.withOpacity(0.15),
+                      width: 1,
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.arrow_back_rounded,
+                    color: Colors.white,
+                    size: 22,
+                  ),
+                ),
+              ),
             ),
           ),
         ],
